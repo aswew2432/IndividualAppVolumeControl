@@ -2,6 +2,10 @@ name: Android build
 
 on:
   push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
   pull_request:
   workflow_dispatch:
 
@@ -44,8 +48,11 @@ jobs:
           ./gradlew --no-daemon :app:build --stacktrace 2>&1 | tee gradle-build.log
           result=${PIPESTATUS[0]}
           if [ "$result" -ne 0 ]; then
-            echo "Gradle build failed; reporting diagnostic lines:"
-            grep -Ei '(FAILED|FAILURE:|Execution failed|What went wrong|Caused by:|BUILD FAILED)' gradle-build.log | tail -n 10 | while IFS= read -r line; do
+            echo "Gradle build failed; reporting the failure summary:"
+            sed -n '/^\* What went wrong:/,/^\* Try:/p' gradle-build.log | head -n 30 | while IFS= read -r line; do
+              echo "::error title=Gradle build diagnostic::$line"
+            done
+            grep -E '^> Task .* FAILED|^FAILURE:|^BUILD FAILED' gradle-build.log | tail -n 10 | while IFS= read -r line; do
               echo "::error title=Gradle build diagnostic::$line"
             done
           fi
@@ -60,3 +67,38 @@ jobs:
             app/build/outputs/apk/**/*.apk
             IndividualAppAudioVolumeControl-apatch.zip
           retention-days: 14
+
+      - name: Upload Gradle log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-failure-log-${{ github.run_number }}
+          path: gradle-build.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish-release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-${{ github.run_number }}
+          path: dist
+
+      - name: Publish APK and APatch module
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          apk=$(find dist -type f -path '*/modern/release/app-modern-release.apk' -print -quit)
+          module=$(find dist -type f -name 'IndividualAppAudioVolumeControl-apatch.zip' -print -quit)
+          test -n "$apk" && test -n "$module"
+          gh release create "$GITHUB_REF_NAME" "$apk" "$module" \\
+            --title "Individual App Audio Volume Control $GITHUB_REF_NAME" \\
+            --generate-notes
