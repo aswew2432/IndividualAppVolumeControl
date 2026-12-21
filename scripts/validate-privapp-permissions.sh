@@ -5,8 +5,15 @@ APK_PATH=${1:?usage: validate-privapp-permissions.sh <apk> <permissions-xml> <ma
 PERMISSIONS_XML=${2:?usage: validate-privapp-permissions.sh <apk> <permissions-xml> <manifest path|dir>}
 SOURCE_PATH=${3:?usage: validate-privapp-permissions.sh <apk> <permissions-xml> <manifest path|dir>}
 
-if ! command -v aapt2 >/dev/null 2>&1; then
-  echo "aapt2 is required to validate privapp permissions" >&2
+AAPT2=$(command -v aapt2 2>/dev/null || true)
+if [ -z "$AAPT2" ]; then
+  SDK_ROOT=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}
+  if [ -n "$SDK_ROOT" ] && [ -d "$SDK_ROOT/build-tools" ]; then
+    AAPT2=$(find "$SDK_ROOT/build-tools" -mindepth 2 -maxdepth 2 -type f -name aapt2 -perm -u+x | sort | tail -n 1)
+  fi
+fi
+if [ -z "$AAPT2" ]; then
+  echo "aapt2 is required to validate privapp permissions (not found on PATH or under Android SDK build-tools)" >&2
   exit 1
 fi
 
@@ -26,7 +33,7 @@ if [ -z "$manifest_files" ]; then
   exit 1
 fi
 
-apk_package=$(aapt2 dump badging "$APK_PATH" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n 1)
+apk_package=$("$AAPT2" dump badging "$APK_PATH" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n 1)
 xml_package=$(sed -n "s/.*<privapp-permissions package=\"\\([^\"]*\\)\".*/\\1/p" "$PERMISSIONS_XML" | head -n 1)
 
 if [ -z "$apk_package" ] || [ -z "$xml_package" ]; then
@@ -40,7 +47,7 @@ if [ "$apk_package" != "$xml_package" ]; then
 fi
 
 apk_permissions=$(
-  aapt2 dump badging "$APK_PATH" \
+  "$AAPT2" dump badging "$APK_PATH" \
     | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" \
     | sort -u
 )
