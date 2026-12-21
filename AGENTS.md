@@ -1,10 +1,11 @@
 # AGENTS.md
 
 ## Project goal
-Build a root-required Android app + Magisk module that provides reliable per-app volume control on Android 15 and ideally older versions.
+Build a root-required Android app + APatch AndroidPatch Module (APM) for per-app volume control on Android 15 and ideally older versions.
 
 ## Key requirements
-- Must run as a privileged system app installed via Magisk.
+- Must run as a privileged system app installed through APatch.
+- The module package is APatch-specific; do not target Magisk or KernelSU installers.
 - Must detect active audio sessions and let the user control per-app volume in real time.
 - Must also allow preset volumes for installed apps.
 - Maintain documentation, TODO list, and current status log.

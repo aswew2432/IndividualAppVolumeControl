@@ -153,7 +153,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val quickStart = TextView(this).apply {
-            text = "Quick start:\n1) Install the module (Magisk/KernelSU) and reboot.\n2) Play audio in an app.\n3) Move the slider for that app."
+            text = "Quick start:\n1) Install the APatch module and reboot.\n2) Play audio in an app.\n3) Move the slider for that app."
             textSize = 13f
             setPadding(0, 8, 0, 8)
         }
@@ -247,9 +247,9 @@ class MainActivity : AppCompatActivity() {
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle("Help")
                     .setMessage(
-                        "This app needs to be installed as a system app via Magisk.\n" +
+                        "This app needs to be installed as a privileged system app via APatch.\n" +
                             "Steps:\n" +
-                            "1) Install the Magisk module and reboot.\n" +
+                            "1) Install the APatch module and reboot.\n" +
                             "2) Play audio in any app.\n" +
                             "3) Move the slider for that app.\n\n" +
                             "If nothing happens, open Diagnostics and copy the report."
@@ -1279,36 +1279,32 @@ class MainActivity : AppCompatActivity() {
         val manager = detection.manager
         val moduleName = ModuleInstaller.MODULE_NAME
         val managerLine = when (manager) {
-            ModuleInstaller.RootManager.MAGISK -> "Detected root manager: Magisk"
-            ModuleInstaller.RootManager.KERNELSU -> "Detected root manager: KernelSU"
+            ModuleInstaller.RootManager.APATCH -> "Detected root manager: APatch"
             ModuleInstaller.RootManager.NONE -> "Detected root manager: none"
         }
-        val probeLine = "Probes: Magisk pkg=${boolLabel(detection.hasMagiskPackage)} " +
-            "bin=${boolLabel(detection.hasMagiskBinary)} | KernelSU pkg=${boolLabel(detection.hasKernelSuPackage)} " +
-            "bin=${boolLabel(detection.hasKernelSuBinary)}"
-        val message = "System/privileged install is required for per-app volume control.\n\n" +
+        val probeLine = "APatch Manager=${boolLabel(detection.hasAPatchPackage)} " +
+            "apd=${boolLabel(detection.hasAPatchBinary)}"
+        val message = "This app requires privileged system installation.\n\n" +
             "$managerLine\n" +
             "$probeLine\n\n" +
             "Steps:\n" +
-            "1) Install the module ($moduleName).\n" +
+            "1) Install the APatch module ($moduleName).\n" +
             "2) Reboot your device.\n" +
             "3) Open Setup Check to verify Ready: YES.\n\n" +
-            "Directly copying the app into /system is not supported from the app."
+            "On APatch versions requiring a metamodule, install one first and reboot."
         val actions = listOf(
-            "Install via Magisk",
-            "Install via KernelSU",
+            "Install via APatch",
             "Copy module name",
             "Copy package"
         )
         AlertDialog.Builder(this)
-            .setTitle("Install module")
+            .setTitle("Install APatch module")
             .setMessage(message)
             .setItems(actions.toTypedArray()) { _, which ->
                 when (which) {
-                    0 -> confirmModuleInstall(installer, ModuleInstaller.RootManager.MAGISK)
-                    1 -> confirmModuleInstall(installer, ModuleInstaller.RootManager.KERNELSU)
-                    2 -> copyToClipboard(moduleName, "Module name")
-                    3 -> copyToClipboard(packageName, "Package")
+                    0 -> confirmModuleInstall(installer, ModuleInstaller.RootManager.APATCH)
+                    1 -> copyToClipboard(moduleName, "Module name")
+                    2 -> copyToClipboard(packageName, "Package")
                 }
             }
             .setNegativeButton("Cancel", null)

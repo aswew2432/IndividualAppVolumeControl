@@ -77,7 +77,7 @@ dependencies {
 tasks.register("printApkPaths") {
     group = "build"
     description = "Prints expected APK output paths after build."
-    dependsOn("packageMagiskModule")
+    dependsOn("packageAPatchModule")
     doLast {
         val apkDir = layout.buildDirectory.dir("outputs/apk").get().asFile
         val paths = listOf(
@@ -94,18 +94,18 @@ tasks.register("printApkPaths") {
             val status = if (file.exists()) "exists" else "missing"
             println("- ${file.path} ($status)")
         }
-        val moduleZip = rootProject.projectDir.resolve("IndividualAppAudioVolumeControl-magisk.zip")
+        val moduleZip = rootProject.projectDir.resolve("IndividualAppAudioVolumeControl-apatch.zip")
         val moduleStatus = if (moduleZip.exists()) "exists" else "missing"
-        println("Magisk module output:")
+        println("APatch module output:")
         println("- ${moduleZip.path} ($moduleStatus)")
     }
 }
 
-tasks.register<Exec>("packageMagiskModule") {
+tasks.register<Exec>("packageAPatchModule") {
     group = "build"
-    description = "Packages the Magisk module using the signed modern release APK."
+    description = "Packages the APatch module using the signed modern release APK."
     val apkPath = layout.buildDirectory.file("outputs/apk/modern/release/app-modern-release.apk")
-    val outZip = rootProject.layout.projectDirectory.file("IndividualAppAudioVolumeControl-magisk.zip")
+    val outZip = rootProject.layout.projectDirectory.file("IndividualAppAudioVolumeControl-apatch.zip")
     val moduleScript = rootProject.layout.projectDirectory.file("module/package.sh")
     dependsOn("assembleModernRelease")
     executable = "sh"

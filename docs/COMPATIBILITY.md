@@ -7,7 +7,7 @@ Use this table to track observed behavior across devices and Android versions.
 | (example) | 15 | yes/no | ok/fail | ok/fail | yes/no | |
 
 ## Steps
-1. Install the app via Magisk module and reboot.
+1. Install the app via APatch module and reboot.
 2. Open Diagnostics and tap "Retry hidden API", then refresh.
 3. Use "Copy bundle" to capture diagnostics + presets.
 4. Play audio from two apps at once and adjust per-app sliders.

@@ -2,7 +2,7 @@
 
 ## Components
 - System-privileged app: monitors active audio playback and applies per-app volume via hidden APIs.
-- Magisk module: installs the app into `/system/priv-app/` and supplies `privapp-permissions`.
+- APatch module: installs the app into `/system/priv-app/` and supplies `privapp-permissions`.
 - Diagnostics UI: shows last apply stats, errors, hidden API policy values, and overlay/accessibility status.
 - Diagnostics persistence: keeps the latest diagnostics snapshot in-process and flushes it to `SharedPreferences` on a dedicated background thread, avoiding `QueuedWork.waitToFinish()` stalls when activities stop.
 - Deferred preference persistence: high-churn stores (`VolumeStore`, `OverlayPrefs`, `LocationRuleStore`, `ActiveAppStore`, `NotificationPrefs`, `AudioSettingsPrefs`) coalesce in-process updates and flush them with background `commit()` calls instead of main-thread `apply()` bursts.

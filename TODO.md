@@ -3,7 +3,7 @@
 ## High priority
 1. Validate overlay watcher reliability on Android 12-15 (multi-stream volume detection, auto-hide behavior, MIUI/Poco quirks). See `docs/VALIDATION.md`.
 2. Validate accessibility-service volume key path on Android 12-15 (ensure overlay shows without consuming volume changes).
-3. Re-validate renamed package `fuck.individualappaudiovolumecontrol.droidvendorssuck` installs cleanly as a priv-app via the Magisk/KernelSU module on Android 12-15 with the trimmed `MODIFY_AUDIO_ROUTING`-only privapp allowlist.
+3. Validate the APatch APM installs the renamed package `fuck.individualappaudiovolumecontrol.droidvendorssuck` as a priv-app on Android 12-15, including required metamodule/mount-provider setup.
 4. Validate the `SetupCheckActivity` ANR fix on-device, especially open/close transitions to Settings while audio is playing.
 5. Validate required privileged permissions on Android 12-15 devices.
 6. Validate hidden API policy keys and behavior on Android 12-15.

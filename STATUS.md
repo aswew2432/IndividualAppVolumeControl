@@ -1,18 +1,15 @@
 # Status
-Last update: 2026-03-22
+Last update: 2026-12-21
 
 ## Current focus
-- Cross-profile playback control fix for foreign-profile package resolution, with KernelSU Next validation.
-- Setup Check / diagnostics ANR validation on device after deferred `SharedPreferences` write hardening.
-- Package rename to `fuck.individualappaudiovolumecontrol.droidvendorssuck` with Magisk/module safety validation.
-- Privapp allowlist minimization after KernelSU bootloop reports on Android 15.
-- Build hardening for module packaging (signed release APK + allowlist validation).
-- Overlay UX refinements and feature gating groundwork.
-- Volume-button overlay reliability (accessibility-service key events).
-- Continuing validation on Android 12-15 devices.
-- Rules engine groundwork (storage + playback overrides).
+- APatch-only AndroidPatch Module packaging and in-app installation support.
+- Validate APatch systemless mounting and privileged permission behavior on-device, including metamodule requirements.
+- Continue Android 12-15 feature and overlay validation.
 
 ## Latest work
+- Replaced Magisk/KernelSU module-manager paths in the current app installer with APatch detection and `apd module install`.
+- Renamed the generated and bundled installer ZIP to `IndividualAppAudioVolumeControl-apatch.zip`, updated module metadata, and documented APatch Manager/metamodule installation requirements.
+- Previous work log follows for historical context.
 - Added a post-boot best-effort grant probe in `module/service.sh` that tries both `pm grant` and `cmd package grant` for `INTERACT_ACROSS_USERS(_FULL)` across detected users, then logs whether the permission is actually granted so KernelSU/Magisk installs can be diagnosed more concretely.
 - Fixed foreign-profile package resolution by resolving playback UIDs through the target user context when hidden `getClientPackageName()` is unavailable, which should let cross-profile `AudioPlaybackConfiguration` entries remain controllable instead of being dropped.
 - Clarified docs that root `dumpsys` fallback is detection-only and that actual cross-profile control on KernelSU Next still depends on the app being mounted as a privileged system app with `INTERACT_ACROSS_USERS(_FULL)`.

@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build APKs and Magisk module
+    name: Build APKs and APatch module
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -35,9 +35,9 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Configure Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
-      - name: Build all variants and package Magisk module
+      - name: Build all variants and package APatch module
         shell: bash
         run: |
           set +e
@@ -58,5 +58,5 @@ jobs:
           if-no-files-found: error
           path: |
             app/build/outputs/apk/**/*.apk
-            IndividualAppAudioVolumeControl-magisk.zip
+            IndividualAppAudioVolumeControl-apatch.zip
           retention-days: 14

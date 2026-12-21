@@ -23,7 +23,7 @@ Note: Some privileged permissions are not exposed as public SDK constants; use t
 - The service entry is protected by `android.permission.BIND_ACCESSIBILITY_SERVICE` (no runtime prompt), but it must be enabled in Accessibility settings (or via `WRITE_SECURE_SETTINGS` for system installs).
 
 ## Privapp whitelist
-The Magisk module ships `privapp-permissions-appvolumecontrol.xml` to grant signature/privileged permissions to the app when installed as a system app.
+The APatch module ships `privapp-permissions-appvolumecontrol.xml` to grant signature/privileged permissions to the app when installed as a system app.
 The current privileged app package name is `fuck.individualappaudiovolumecontrol.droidvendorssuck`, and the whitelist XML must target that exact package.
 The whitelist must stay aligned with every privileged permission requested in the manifest or boot-time package scan can fail on enforcing ROMs.
 Packaging now derives the expected allowlist from manifest permissions marked with `tools:ignore="ProtectedPermissions"` and rejects stale XML entries so the whitelist cannot silently drift.

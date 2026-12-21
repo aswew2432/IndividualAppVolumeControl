@@ -1,7 +1,7 @@
 # Research notes
 
 ## Known solutions
-- App Volume Control + Audio HeadQuarter: root approach using a companion Magisk module.
+- App Volume Control + Audio HeadQuarter: root approach using a companion systemless module.
 - VolumeManager: uses hidden audio APIs (AudioPlaybackConfiguration + IPlayer.setVolume) via Shizuku.
 - SoundMaster (ShizuTools): per-app volume using hidden APIs and Shizuku.
 - Samsung SoundAssistant: OEM implementation for per-app volume.
