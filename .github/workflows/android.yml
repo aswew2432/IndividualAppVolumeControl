@@ -45,7 +45,7 @@ jobs:
           result=${PIPESTATUS[0]}
           if [ "$result" -ne 0 ]; then
             echo "Gradle build failed; reporting diagnostic lines:"
-            grep -E '(^e:|^w:|FAILURE:|What went wrong:|Execution failed for task|Could not resolve|error:|^> Task)' gradle-build.log | tail -n 40 | while IFS= read -r line; do
+            grep -Ei '(FAILED|failure|exception|error|what went wrong|execution failed|could not|not found|BUILD FAILED|^> Task)' gradle-build.log | tail -n 25 | while IFS= read -r line; do
               echo "::error title=Gradle build diagnostic::$line"
             done
           fi
