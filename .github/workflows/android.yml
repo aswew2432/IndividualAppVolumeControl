@@ -96,9 +96,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          apk=$(find dist -type f -path '*/modern/release/app-modern-release.apk' -print -quit)
+          apk=$(find dist -type f -name 'app-modern-release.apk' -print -quit)
           module=$(find dist -type f -name 'IndividualAppAudioVolumeControl-apatch.zip' -print -quit)
-          test -n "$apk" && test -n "$module"
+          if [ -z "$apk" ] || [ -z "$module" ]; then
+            find dist -type f -print | while IFS= read -r file; do
+              echo "::error title=Release asset discovery::$file"
+            done
+            echo "::error::Missing the modern release APK or APatch ZIP in downloaded build artifacts."
+            exit 1
+          fi
+          set +e
           gh release create "$GITHUB_REF_NAME" "$apk" "$module" \
             --title "Individual App Audio Volume Control $GITHUB_REF_NAME" \
-            --generate-notes
+            --generate-notes >release.log 2>&1
+          result=$?
+          cat release.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do
+              echo "::error title=GitHub release::$line"
+            done < release.log
+          fi
+          exit "$result"
